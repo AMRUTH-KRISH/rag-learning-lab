@@ -8,8 +8,8 @@ Learn RAG fundamentals through practical Python experiments before developing a 
 
 ## Technologies
 
-- Python3
-- Sentence Transformers
+- Python
+- Sentence Transformers (all-MiniLM-L6-v2)
 - Scikit-learn
 - NumPy
 - ChromaDB 
