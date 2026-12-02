@@ -12,8 +12,8 @@ Learn RAG fundamentals through practical Python experiments before developing a 
 - Sentence Transformers
 - Scikit-learn
 - NumPy
-- ChromaDB (upcoming)
-- LangChain (upcoming)
+- ChromaDB 
+- LangChain 
 
 ## Repository Structure
 
