@@ -50,7 +50,7 @@ results = collection.query(
 )
 
 
-# Step 9: Display results
+# Step 9: Display results.
 print("\nSearch Results:\n")
 
 for i in range(len(results["ids"][0])):
