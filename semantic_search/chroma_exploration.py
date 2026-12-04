@@ -19,3 +19,9 @@ collection = client.get_collection(
 print("\nCollection Name:")
 
 print(collection.name)
+
+# 5. Count records
+print("\nTotal Records:")
+
+print(collection.count())
+
