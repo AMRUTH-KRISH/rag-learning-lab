@@ -41,3 +41,5 @@ result = collection.get(
         "embeddings"
     ]
 )
+
+print(result)
