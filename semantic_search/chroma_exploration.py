@@ -9,3 +9,13 @@ client = chromadb.PersistentClient(
 print("\nAvailable Collections:")
 
 print(client.list_collections())
+
+# 3. Access our collection
+collection = client.get_collection(
+    name="rag_learning_collection"
+)
+
+# 4. Display collection name
+print("\nCollection Name:")
+
+print(collection.name)
