@@ -30,3 +30,14 @@ print("\nPreview Records:")
 
 print(collection.peek())
 
+# 7. Retrieve a particular record
+print("\nRetrieve DOC002:")
+
+result = collection.get(
+    ids=["DOC002"],
+    include=[
+        "documents",
+        "metadatas",
+        "embeddings"
+    ]
+)
