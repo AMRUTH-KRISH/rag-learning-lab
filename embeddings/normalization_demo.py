@@ -40,3 +40,25 @@ for i, embedding in enumerate(embeddings):
     print("First 5 vector values:", embedding[:5])
 
     print("----------------------------------------")
+
+# ==========================================
+# STEP 4: Normalize Embeddings Manually
+# ==========================================
+
+normalized_embeddings_manual = []
+
+for embedding in embeddings:
+
+    magnitude = np.linalg.norm(embedding)
+
+    if magnitude == 0:
+        raise ValueError("Cannot normalize a zero vector.")
+
+    normalized_vector = embedding / magnitude
+
+    normalized_embeddings_manual.append(normalized_vector)
+
+
+normalized_embeddings_manual = np.array(
+    normalized_embeddings_manual
+)
