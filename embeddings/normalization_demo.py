@@ -108,3 +108,22 @@ for i in range(len(sentences)):
     print(f"Sentence {i + 1}")
     print("Maximum difference:", difference)
     print("----------------------------------------")
+
+
+# ==========================================
+# STEP 8: Verify Normalization
+# ==========================================
+
+print("\n========== VERIFICATION ==========\n")
+
+for i, embedding in enumerate(normalized_embeddings):
+
+    magnitude = np.linalg.norm(embedding)
+
+    if np.isclose(magnitude, 1.0):
+        print(f"Sentence {i + 1}: Successfully normalized!")
+
+    else:
+        print(f"Sentence {i + 1}: Normalization failed!")
+
+print("\nAll experiments completed!")
