@@ -8,3 +8,13 @@ import numpy as np
 model = SentenceTransformer(
     "sentence-transformers/all-MiniLM-L6-v2"
 )
+
+# ==========================================
+# STEP 2: Prepare Sample Sentences
+# ==========================================
+
+sentences = [
+    "Python is a programming language.",
+    "Python is used in artificial intelligence.",
+    "I enjoy eating pizza."
+]
