@@ -89,3 +89,22 @@ for i, embedding in enumerate(normalized_embeddings):
     print("First 5 vector values:", embedding[:5])
 
     print("----------------------------------------")
+
+# ==========================================
+# STEP 7: Compare Manual and Library Normalization
+# ==========================================
+
+print("\n========== NORMALIZATION COMPARISON ==========\n")
+
+for i in range(len(sentences)):
+
+    difference = np.max(
+        np.abs(
+            normalized_embeddings_manual[i]
+            - normalized_embeddings[i]
+        )
+    )
+
+    print(f"Sentence {i + 1}")
+    print("Maximum difference:", difference)
+    print("----------------------------------------")
