@@ -10,3 +10,4 @@ PDF_PATH = (
     / "sample_pdfs"
     / "CNN.pdf"
 )
+
