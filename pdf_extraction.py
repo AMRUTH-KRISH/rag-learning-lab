@@ -16,3 +16,13 @@ PDF_PATH = (
 # ==========================================
 
 reader = PdfReader(str(PDF_PATH))
+
+# ==========================================
+# STEP 3: Display PDF Information
+# ==========================================
+
+print("\n========== PDF INFORMATION ==========\n")
+
+print("File Name:", PDF_PATH.name)
+
+print("Total Pages:", len(reader.pages))
