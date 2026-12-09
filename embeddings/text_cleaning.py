@@ -38,3 +38,15 @@ raw_text = """
     It allows users to launch
     virtual servers.
 """
+
+# Clean the text
+
+cleaned_text = clean_text(raw_text)
+
+
+print("========== ORIGINAL TEXT ==========")
+
+print(raw_text)
+
+
+
