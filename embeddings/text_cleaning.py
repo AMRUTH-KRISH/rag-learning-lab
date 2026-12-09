@@ -17,3 +17,6 @@ def clean_text(text):
     
     # Step 5: Reduce excessive blank lines
     text = re.sub(r"\n{3,}", "\n\n", text)
+    
+    # Step 6: Remove leading and trailing whitespace
+    text = text.strip()
