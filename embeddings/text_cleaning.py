@@ -14,3 +14,6 @@ def clean_text(text):
 
     # Step 4: Remove spaces around line breaks
     text = re.sub(r" *\n *", "\n", text)
+    
+    # Step 5: Reduce excessive blank lines
+    text = re.sub(r"\n{3,}", "\n\n", text)
