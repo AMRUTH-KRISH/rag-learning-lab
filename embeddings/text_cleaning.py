@@ -48,5 +48,8 @@ print("========== ORIGINAL TEXT ==========")
 
 print(raw_text)
 
+print("\n========== CLEANED TEXT ==========")
+
+print(cleaned_text)
 
 
