@@ -12,3 +12,5 @@ def clean_text(text):
     # Step 3: Remove unnecessary spaces and tabs
     text = re.sub(r"[ \t]+", " ", text)
 
+    # Step 4: Remove spaces around line breaks
+    text = re.sub(r" *\n *", "\n", text)
