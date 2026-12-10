@@ -55,3 +55,11 @@ AWS IAM helps manage permissions and access control.
 
 Amazon VPC allows users to create isolated virtual networks.
 """
+
+# Generate chunks
+
+chunks = split_into_chunks(
+    text,
+    chunk_size=100,
+    overlap=20
+)
