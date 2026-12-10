@@ -63,3 +63,17 @@ chunks = split_into_chunks(
     chunk_size=100,
     overlap=20
 )
+
+# Display chunks
+
+print("\n========== GENERATED CHUNKS ==========\n")
+
+for index, chunk in enumerate(chunks, start=1):
+
+    print(f"CHUNK {index}")
+
+    print(chunk)
+
+    print("Character Count:", len(chunk))
+
+    print("----------------------------------")
