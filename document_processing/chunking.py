@@ -41,3 +41,17 @@ def split_into_chunks(text, chunk_size=500, overlap=75):
         start = max(start + 1, end - overlap)
 
     return chunks
+
+# Sample text
+
+text = """
+Amazon Web Services provides various cloud computing services.
+
+Amazon EC2 provides scalable computing capacity in the cloud.
+
+AWS S3 is an object storage service.
+
+AWS IAM helps manage permissions and access control.
+
+Amazon VPC allows users to create isolated virtual networks.
+"""
