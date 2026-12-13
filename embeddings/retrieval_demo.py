@@ -17,10 +17,15 @@ COLLECTION_NAME = "rag_learning_pdf_chunks"
 
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 
-TOP_K = 3
+TOP_K = 5
 
-# Set to a filename to filter by source.
-# Use None to search across all documents.
+# Maximum permitted cosine distance.
+# None means no threshold filtering.
+
+MAX_COSINE_DISTANCE = None
+
+# Set to a filename to restrict searching.
+# None means search across all documents.
 
 SOURCE_FILTER = None
 
@@ -39,7 +44,7 @@ def connect_to_database():
         name=COLLECTION_NAME
     )
 
-    print("Connected to ChromaDB!")
+    print("\nConnected to ChromaDB!")
 
     print("Collection:", collection.name)
 
@@ -71,7 +76,8 @@ def generate_query_embedding(query, model):
 
     query_embedding = model.encode(
         [query],
-        normalize_embeddings=True
+        normalize_embeddings=True,
+        convert_to_numpy=True
     )
 
     return query_embedding.tolist()
@@ -85,8 +91,8 @@ def retrieve_documents(
     query,
     model,
     collection,
-    top_k=5,
-    source_filter="CNN.pdf"
+    top_k=TOP_K,
+    source_filter=SOURCE_FILTER
 ):
 
     # Generate query embedding
@@ -96,7 +102,7 @@ def retrieve_documents(
         model
     )
 
-    # Prepare optional metadata filter
+    # Prepare metadata filter
 
     where_filter = None
 
@@ -105,6 +111,8 @@ def retrieve_documents(
         where_filter = {
             "source": source_filter
         }
+
+        # Count records matching the source filter
 
         available_records = collection.get(
             where=where_filter,
@@ -119,7 +127,7 @@ def retrieve_documents(
 
     if record_count == 0:
 
-        print("No matching documents found.")
+        print("\nNo matching documents found.")
 
         return None
 
@@ -130,75 +138,132 @@ def retrieve_documents(
         record_count
     )
 
-    # Perform similarity search
+    # Prepare query arguments
 
-    results = collection.query(
+    query_arguments = {
 
-        query_embeddings=query_embedding,
+        "query_embeddings": query_embedding,
 
-        n_results=number_of_results,
+        "n_results": number_of_results,
 
-        where=where_filter,
-
-        include=[
+        "include": [
             "documents",
             "metadatas",
             "distances"
         ]
+    }
+
+    # Apply metadata filtering if configured
+
+    if where_filter:
+
+        query_arguments["where"] = where_filter
+
+    # Perform similarity search
+
+    results = collection.query(
+        **query_arguments
     )
 
     return results
 
 
 # ==========================================
-# STEP 6: DISPLAY SEARCH RESULTS
+# STEP 6: FILTER RESULTS USING DISTANCE
 # ==========================================
 
-def display_results(results):
+def filter_by_distance(
+    results,
+    max_distance=MAX_COSINE_DISTANCE
+):
 
     if not results:
 
-        return
+        return []
 
-    retrieved_ids = results["ids"][0]
+    filtered_results = []
 
-    print("\n========== RETRIEVAL RESULTS ==========\n")
+    ids = results["ids"][0]
 
-    for i in range(len(retrieved_ids)):
+    documents = results["documents"][0]
 
-        print(f"Rank: {i + 1}")
+    metadatas = results["metadatas"][0]
 
-        print("Document ID:", retrieved_ids[i])
+    distances = results["distances"][0]
 
-        print(
-            "Content:",
-            results["documents"][0][i]
-        )
+    for i in range(len(ids)):
 
-        print(
-            "Metadata:",
-            results["metadatas"][0][i]
-        )
+        # Accept all results if no threshold is configured.
+        # Otherwise, accept only results within the threshold.
 
-        print(
-            "Distance:",
-            results["distances"][0][i]
-        )
+        if (
+            max_distance is None
+            or distances[i] <= max_distance
+        ):
 
-        print("------------------------------------")
+            filtered_results.append({
+
+                "id": ids[i],
+
+                "document": documents[i],
+
+                "metadata": metadatas[i],
+
+                "distance": distances[i]
+
+            })
+
+    return filtered_results
 
 
 # ==========================================
-# STEP 7: MAIN APPLICATION
+# STEP 7: DISPLAY FILTERED RESULTS
+# ==========================================
+
+def display_filtered_results(filtered_results):
+
+    print("\n========== RETRIEVAL RESULTS ==========\n")
+
+    if not filtered_results:
+
+        print("No sufficiently relevant documents found.")
+
+        return
+
+    for rank, result in enumerate(
+        filtered_results,
+        start=1
+    ):
+
+        print("Rank:", rank)
+
+        print("Document ID:", result["id"])
+
+        print("Content:", result["document"])
+
+        print("Metadata:", result["metadata"])
+
+        print(
+            "Cosine Distance:",
+            round(result["distance"], 4)
+        )
+
+        print("----------------------------------------")
+
+
+# ==========================================
+# STEP 8: MAIN APPLICATION
 # ==========================================
 
 def main():
 
     print("\n================================")
+
     print("       SEMANTIC RETRIEVAL")
+
     print("================================")
 
-    # Connect to database
+    # Connect to ChromaDB
 
     collection = connect_to_database()
 
@@ -215,7 +280,7 @@ def main():
     # Accept user query
 
     query = input(
-        "\nEnter your question: "
+        "\nEnter your search query: "
     ).strip()
 
     if not query:
@@ -226,7 +291,7 @@ def main():
 
     print("\nSearching for relevant documents...")
 
-    # Retrieve relevant documents
+    # Retrieve top-K documents
 
     results = retrieve_documents(
         query,
@@ -234,15 +299,54 @@ def main():
         collection
     )
 
-    # Display results
+    if not results:
 
-    display_results(results)
+        print("\nRetrieval completed with no results.")
+
+        return
+
+    # Display retrieval configuration
+
+    print("\n========== SEARCH CONFIGURATION ==========")
+
+    print("Top-K:", TOP_K)
+
+    print("Source Filter:", SOURCE_FILTER)
+
+    print("Maximum Cosine Distance:", MAX_COSINE_DISTANCE)
+
+    # Apply distance threshold
+
+    filtered_results = filter_by_distance(
+        results,
+        MAX_COSINE_DISTANCE
+    )
+
+    # Display filtering information
+
+    retrieved_count = len(results["ids"][0])
+
+    accepted_count = len(filtered_results)
+
+    rejected_count = retrieved_count - accepted_count
+
+    print("\n========== FILTER SUMMARY ==========")
+
+    print("Retrieved Candidates:", retrieved_count)
+
+    print("Accepted Results:", accepted_count)
+
+    print("Rejected Results:", rejected_count)
+
+    # Display final results
+
+    display_filtered_results(filtered_results)
 
     print("\nRetrieval completed successfully!")
 
 
 # ==========================================
-# PROGRAM ENTRY POINT
+# STEP 9: PROGRAM ENTRY POINT
 # ==========================================
 
 if __name__ == "__main__":
