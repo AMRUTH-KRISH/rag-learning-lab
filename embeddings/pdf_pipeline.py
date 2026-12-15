@@ -91,16 +91,18 @@ def clean_text(text):
 
 def split_into_chunks(
     text,
-    chunk_size=CHUNK_SIZE,
-    overlap=CHUNK_OVERLAP
+    chunk_size=500,
+    overlap=75
 ):
 
     if chunk_size <= 0:
-        raise ValueError("Chunk size must be positive.")
+        raise ValueError(
+            "Chunk size must be greater than zero."
+        )
 
     if overlap < 0 or overlap >= chunk_size:
         raise ValueError(
-            "Overlap must be smaller than chunk size."
+            "Overlap must be non-negative and smaller than chunk size."
         )
 
     chunks = []
@@ -109,25 +111,105 @@ def split_into_chunks(
 
     while start < len(text):
 
-        end = min(start + chunk_size, len(text))
+        # Maximum possible end position
+        hard_end = min(
+            start + chunk_size,
+            len(text)
+        )
 
-        # Avoid cutting words unnecessarily
-        if end < len(text):
+        end = hard_end
 
-            split_at = text.rfind(" ", start, end)
+        if hard_end < len(text):
 
-            if split_at > start:
-                end = split_at
+            # Prefer sentence boundaries after 60% of chunk size
+            min_boundary = start + int(chunk_size * 0.60)
 
+            window = text[start:hard_end]
+
+            # Find sentence boundaries
+            sentence_matches = list(
+                re.finditer(
+                    r'[.!?](?:["\')\]]*)?(?=\s|$)',
+                    window
+                )
+            )
+
+            valid_boundaries = [
+                start + match.end()
+                for match in sentence_matches
+                if start + match.end() >= min_boundary
+            ]
+
+            if valid_boundaries:
+
+                # Select the last suitable sentence boundary
+                end = valid_boundaries[-1]
+
+            else:
+
+                # Fall back to a line boundary
+                newline_position = text.rfind(
+                    "\n",
+                    min_boundary,
+                    hard_end
+                )
+
+                if newline_position > start:
+
+                    end = newline_position
+
+                else:
+
+                    # Fall back to a whitespace boundary
+                    space_position = text.rfind(
+                        " ",
+                        min_boundary,
+                        hard_end
+                    )
+
+                    if space_position > start:
+
+                        end = space_position
+
+        # Extract current chunk
         chunk = text[start:end].strip()
 
         if chunk:
+
             chunks.append(chunk)
 
+        # Stop if we reached the end
         if end == len(text):
+
             break
 
-        start = max(start + 1, end - overlap)
+        # Calculate next starting position
+        next_start = max(
+            start + 1,
+            end - overlap
+        )
+
+        # Avoid starting inside a word
+        while (
+            next_start < len(text)
+            and not text[next_start].isspace()
+        ):
+
+            next_start += 1
+
+        # Skip unnecessary whitespace
+        while (
+            next_start < len(text)
+            and text[next_start].isspace()
+        ):
+
+            next_start += 1
+
+        if next_start <= start:
+
+            next_start = end
+
+        start = next_start
 
     return chunks
 
