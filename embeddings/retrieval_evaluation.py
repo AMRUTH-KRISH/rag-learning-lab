@@ -49,7 +49,7 @@ MAX_COSINE_DISTANCE = None
 
 EVALUATION_CASES = [
 
-    # Query 1: CNN Fundamentals
+    # Q1: CNN Fundamentals
     {
         "query": "What is a Convolutional Neural Network and what tasks is it used for?",
 
@@ -58,7 +58,7 @@ EVALUATION_CASES = [
         ]
     },
 
-    # Query 2: CNN Components
+    # Q2: CNN Components and Layers
     {
         "query": "What are the main components or layers of a CNN and what are their functions?",
 
@@ -69,7 +69,7 @@ EVALUATION_CASES = [
         ]
     },
 
-    # Query 3: CIFAR-10 Dataset
+    # Q3: CIFAR-10 Dataset
     {
         "query": "What is the CIFAR-10 dataset and how many images and classes does it contain?",
 
@@ -78,7 +78,7 @@ EVALUATION_CASES = [
         ]
     },
 
-    # Query 4: Data Normalization
+    # Q4: Image Normalization
     {
         "query": "Why are CIFAR-10 image pixel values divided by 255 during preprocessing?",
 
@@ -88,56 +88,57 @@ EVALUATION_CASES = [
         ]
     },
 
-    # Query 5: Max Pooling
+    # Q5: Pooling Operations
     {
-        "query": "What is max pooling in CNN and how does it reduce the spatial dimensions of feature maps?",
+        "query": "What are max pooling and average pooling, and how do pooling layers reduce spatial dimensions?",
 
         "relevant_ids": [
+            "CNN-p1-c2",
             "CNN-p4-c1",
             "CNN-p4-c2",
             "CNN-p4-c3"
         ]
     },
 
-    # Query 6: Model Compilation
+    # Q6: Model Compilation
     {
         "query": "Which optimizer and loss function are used to compile the CNN model, and what are their purposes?",
 
         "relevant_ids": [
             "CNN-p5-c3",
             "CNN-p5-c4",
-            "CNN-p5-c5"
+            "CNN-p5-c5",
+            "CNN-p5-c6"
         ]
     },
 
-    # Query 7: Model Training and Evaluation
+    # Q7: Model Training and Evaluation
     {
-        "query": "How is the CNN model trained and evaluated using training data, epochs and test accuracy?",
+        "query": "How is the CNN model trained and evaluated using training data, epochs, validation data and test accuracy?",
 
         "relevant_ids": [
             "CNN-p6-c1",
             "CNN-p6-c2",
             "CNN-p6-c3",
             "CNN-p6-c4",
+            "CNN-p6-c5",
             "CNN-p7-c1",
             "CNN-p7-c2"
         ]
     },
 
-    # Query 8: Flatten and Dense Layers
+    # Q8: Flatten and Dense Layers
     {
         "query": "What is the purpose of Flatten and Dense layers in a CNN?",
 
         "relevant_ids": [
+            "CNN-p1-c3",
             "CNN-p4-c4",
-            "CNN-p5-c1",
-            "CNN-p5-c2"
+            "CNN-p5-c1"
         ]
     }
 
-
 ]
-
 
 # ==========================================
 # STEP 3: CONNECT TO CHROMADB
