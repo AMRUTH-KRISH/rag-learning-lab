@@ -24,7 +24,7 @@ TOP_K = 5
 # Maximum permitted cosine distance.
 # None means no threshold filtering.
 
-MAX_COSINE_DISTANCE = 0.50
+MAX_COSINE_DISTANCE = 0.60
 
 
 # ==========================================
