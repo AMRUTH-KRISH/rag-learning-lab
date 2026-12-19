@@ -3,3 +3,5 @@ scikit-learn
 numpy
 chromadb
 pypdf
+google-genai
+python-dotenv
