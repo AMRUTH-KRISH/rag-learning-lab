@@ -67,11 +67,17 @@ try:
 
     response = client.interactions.create(
 
-        model=MODEL_NAME,
+    model=MODEL_NAME,
 
-        input=user_prompt
+    system_instruction=(
+        "You are a technical tutor. "
+        "Explain concepts in simple language "
+        "with practical examples."
+    ),
 
-    )
+    input=user_prompt
+
+)
 
 
     # ==========================================
