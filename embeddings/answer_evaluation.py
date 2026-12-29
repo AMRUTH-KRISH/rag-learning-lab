@@ -123,17 +123,28 @@ EVALUATION_CASES = [
 
 def validate_citations(answer, source_map):
 
-    cited_ids = set(
-        re.findall(
-            r"\[(S\d+)\]",
-            answer
+    # Find all citation groups such as [S1] or [S1, S2, S3]
+    citation_groups = re.findall(
+        r"\[([^\]]+)\]",
+        answer
+    )
+
+    # Extract individual source IDs from each citation group
+    cited_ids = set()
+
+    for group in citation_groups:
+
+        source_ids = re.findall(
+            r"\bS\d+\b",
+            group
         )
-    )
 
-    available_ids = set(
-        source_map.keys()
-    )
+        cited_ids.update(source_ids)
 
+    # Get available source IDs
+    available_ids = set(source_map.keys())
+
+    # Separate valid and invalid citations
     valid_ids = cited_ids.intersection(
         available_ids
     )
@@ -147,6 +158,8 @@ def validate_citations(answer, source_map):
         "valid_ids": sorted(valid_ids),
 
         "invalid_ids": sorted(invalid_ids),
+
+        "has_citations": len(cited_ids) > 0,
 
         "all_ids_valid": len(invalid_ids) == 0
 
